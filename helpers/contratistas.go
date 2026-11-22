@@ -356,7 +356,18 @@ func TraerEnlacesDocumentosAsociadosPagoMensual(pago_mensual_id string) (documen
 		if len(soportes_pagos_mensuales) != 0 {
 			var ids_documentos []string
 			for _, soporte_pago_mensual := range soportes_pagos_mensuales {
+				// Documento == 0 indica que el CRUD devolvió [{}] (vacío en Beego).
+				// En producción solo genera una consulta espuria; en local causa 502
+				// porque la URL del gateway devuelve un objeto de error 401 que no
+				// encaja en []models.Documento. Ver DIAGNOSTICO_ARQUITECTURA.md §Data:[{}].
+				if soporte_pago_mensual.Documento == 0 {
+					continue
+				}
 				ids_documentos = append(ids_documentos, strconv.Itoa(soporte_pago_mensual.Documento))
+			}
+
+			if len(ids_documentos) == 0 {
+				return nil, nil
 			}
 
 			var ids_documentos_juntos = strings.Join(ids_documentos, "|")
