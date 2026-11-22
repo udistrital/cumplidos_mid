@@ -55,8 +55,22 @@ func ContratosContratista(numero_documento string) (contratos_disponibilidad_rp 
 						contratos_disponibilidad_rp = append(contratos_disponibilidad_rp, contrato_disponibilidad_rp)
 					}
 				} else {
-					logs.Error(outputError)
-					continue
+					// DEV — ajuste de entorno de pruebas: financiera_jbpm da ORA-00942 en el
+					// schema pgtst (tabla no existe en pruebas). Se incluye el contrato sin datos
+					// de RP para que la pantalla muestre el listado. Este bloque NO debe subirse a master.
+					logs.Error(fmt.Sprintf("GetRP: sin datos financieros para contrato %s, se incluye igual: %v", contrato_persona.NumeroContrato, outputError))
+					var contrato_disponibilidad_rp models.ContratoDisponibilidadRp
+					contrato_disponibilidad_rp.NumeroContratoSuscrito = contrato_persona.NumeroContrato
+					contrato_disponibilidad_rp.Vigencia = contrato_persona.Vigencia
+					contrato_disponibilidad_rp.NumeroCdp = contrato_persona.NumeroCDP
+					contrato_disponibilidad_rp.VigenciaCdp = contrato_persona.Vigencia_cdp
+					contrato_disponibilidad_rp.NumeroRp = ""
+					contrato_disponibilidad_rp.VigenciaRp = ""
+					contrato_disponibilidad_rp.NombreDependencia = informacion_contrato_contratista.InformacionContratista.Dependencia
+					contrato_disponibilidad_rp.NumDocumentoSupervisor = contrato.Contrato.Supervisor.DocumentoIdentificacion
+					contrato_disponibilidad_rp.FechaInicio = contrato_persona.FechaInicio
+					contrato_disponibilidad_rp.FechaFin = contrato_persona.FechaFin
+					contratos_disponibilidad_rp = append(contratos_disponibilidad_rp, contrato_disponibilidad_rp)
 				}
 
 			}
