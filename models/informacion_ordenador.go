@@ -1,8 +1,10 @@
 package models
 
 type InformacionOrdenador struct {
-	NumeroDocumento int
-	Nombre          string
-	Cargo           string
-	IdDependencia   int
+	NumeroDocumento     int
+	Nombre              string
+	Cargo               string
+	IdDependencia       int
+	CargoSupervisor     string
+	DocumentoSupervisor string
 }

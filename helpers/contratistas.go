@@ -167,6 +167,8 @@ func TraerInfoOrdenador(numero_contrato string, vigencia string) (informacion_or
 	var ordenadores []models.Ordenador
 	var ordenadorGastoId string
 	var fechaRegistro string
+	var cargoSupervisor string
+	var documentoSupervisor string
 
 	// --- Ruta primaria: contrato_elaborado ---
 	var temp map[string]interface{}
@@ -179,6 +181,8 @@ func TraerInfoOrdenador(numero_contrato string, vigencia string) (informacion_or
 				if contrato_elaborado.Contrato.FechaRegistro != "" {
 					ordenadorGastoId = contrato_elaborado.Contrato.OrdenadorGasto
 					fechaRegistro = contrato_elaborado.Contrato.FechaRegistro
+					cargoSupervisor = contrato_elaborado.Contrato.Supervisor.Cargo
+					documentoSupervisor = contrato_elaborado.Contrato.Supervisor.DocumentoIdentificacion
 				} else {
 					logs.Warning(fmt.Sprintf("TraerInfoOrdenador: contrato_elaborado sin FechaRegistro para %s/%s, usando fallback GetContrato", numero_contrato, vigencia))
 					usarFallback = true
@@ -206,6 +210,8 @@ func TraerInfoOrdenador(numero_contrato string, vigencia string) (informacion_or
 		}
 		ordenadorGastoId = contrato.Contrato.OrdenadorGasto.Id
 		fechaRegistro = contrato.Contrato.FechaRegistro
+		cargoSupervisor = contrato.Contrato.Supervisor.Cargo
+		documentoSupervisor = contrato.Contrato.Supervisor.DocumentoIdentificacion
 	}
 
 	// Guard contra fechaRegistro vacío antes de parsear
@@ -228,6 +234,8 @@ func TraerInfoOrdenador(numero_contrato string, vigencia string) (informacion_or
 					informacion_ordenador.NumeroDocumento = ordenador.Documento
 					informacion_ordenador.Cargo = ordenador.RolOrdenador
 					informacion_ordenador.Nombre = ordenador.NombreOrdenador
+					informacion_ordenador.CargoSupervisor = cargoSupervisor
+					informacion_ordenador.DocumentoSupervisor = documentoSupervisor
 				}
 			} else {
 				logs.Error(err)
