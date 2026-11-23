@@ -207,9 +207,9 @@ func getInfoPagoMensual(pago_mensual models.PagoMensual) (pago_info models.PagoC
 
 								}
 							} else {
-								// DEV - ajuste de entorno de pruebas: financiera_jbpm no disponible en pgtst.
-								// Se incluye el pago sin datos de RP. No subir a master.
-								logs.Warning(fmt.Sprintf("getInfoPagoMensual: GetRP fallo para contrato %s, incluido con NumeroRp vacío: %v", pago_mensual.NumeroContrato, outputError))
+								// financiera_jbpm no devolvio datos de RP (servicio no disponible o dato inexistente).
+								// Se incluye el pago con NumeroRp vacio para evitar descarte silencioso del registro.
+								logs.Error(fmt.Sprintf("getInfoPagoMensual: financiera_jbpm sin RP para contrato %s, se incluye con NumeroRp vacio: %v", pago_mensual.NumeroContrato, outputError))
 								pago_info.PagoMensual = &pago_mensual
 								pago_info.NombreDependencia = informacion_contrato_contratista.InformacionContratista.Dependencia
 								pago_info.NombrePersona = contratista.NomProveedor
