@@ -27,6 +27,7 @@ func (c *SolicitudesOrdenadorContratistasController) URLMapping() {
 	c.Mapping("CertificacionCumplidosContratistas", c.CertificacionCumplidosContratistas)
 	c.Mapping("GetInfoOrdanador", c.GetInfoOrdanador)
 	c.Mapping("GetCumplidosRevertiblesPorOrdenador", c.GetCumplidosRevertiblesPorOrdenador)
+	c.Mapping("GetDependenciasOrdenador", c.GetDependenciasOrdenador)
 }
 
 // SolicitudesOrdenadorContratistasController ...
@@ -290,6 +291,45 @@ func (c *SolicitudesOrdenadorContratistasController) GetCumplidosRevertiblesPorO
 		c.Data["json"] = map[string]interface{}{"Success": true, "Status": "200", "Message": "Successful", "Data": cumplidos_revertibles}
 	}
 
+	c.ServeJSON()
+
+}
+
+// SolicitudesOrdenadorContratistasController ...
+// @Title GetDependenciasOrdenador
+// @Description get SIC dependencies for an ordering officer by document number
+// @Param docordenador path string true "Número del documento del ordenador del gasto"
+// @Success 200 {object} []models.DependenciaSimple
+// @Failure 404 not found resource
+// @router /dependencias/:docordenador [get]
+func (c *SolicitudesOrdenadorContratistasController) GetDependenciasOrdenador() {
+
+	doc_ordenador := c.GetString(":docordenador")
+
+	defer func() {
+		if err := recover(); err != nil {
+			logs.Error(err)
+			localError := err.(map[string]interface{})
+			c.Data["mesaage"] = (beego.AppConfig.String("appname") + "/" + "SolicitudesOrdenadorContratistasController" + "/" + (localError["funcion"]).(string))
+			c.Data["data"] = (localError["err"])
+			if status, ok := localError["status"]; ok {
+				c.Abort(status.(string))
+			} else {
+				c.Abort("404")
+			}
+		}
+	}()
+
+	if len(doc_ordenador) < 3 {
+		panic(map[string]interface{}{"funcion": "GetDependenciasOrdenador", "err": "Error en los parametros de ingreso", "status": "400"})
+	}
+
+	if dependencias, errDep := helpers.GetDependenciasOrdenador(doc_ordenador); errDep == nil {
+		c.Ctx.Output.SetStatus(200)
+		c.Data["json"] = map[string]interface{}{"Success": true, "Status": "200", "Message": "Successful", "Data": dependencias}
+	} else {
+		panic(errDep)
+	}
 	c.ServeJSON()
 
 }
