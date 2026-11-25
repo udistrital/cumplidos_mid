@@ -90,6 +90,9 @@ func sendJson3(url string, trequest string, target interface{}, datajson interfa
 func getJsonTest(url string, target interface{}) (status int, err error) {
 	r, err := http.Get(url)
 	if err != nil {
+		if r == nil {
+			return 0, err
+		}
 		return r.StatusCode, err
 	}
 	defer func() {
@@ -166,10 +169,16 @@ func getJsonWSO2Test(urlp string, target interface{}) (status int, err error) {
 	b := new(bytes.Buffer)
 	client := &http.Client{}
 	req, err := http.NewRequest("GET", urlp, b)
+	if err != nil || req == nil {
+		return 0, err
+	}
 	req.Header.Set("Accept", "application/json")
 	r, err := client.Do(req)
 	if err != nil {
 		beego.Error("error", err)
+		if r == nil {
+			return 0, err
+		}
 		return r.StatusCode, err
 	}
 	defer func() {
