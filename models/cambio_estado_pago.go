@@ -10,6 +10,7 @@ type CambioEstadoPago struct {
 	PagoMensualId          string
 	FechaCreacion          time.Time
 	NombreEstado           string
+	CodigoAbreviacion      string
 	DescripcionEstado      string
 	NombreResponsable      string
 }

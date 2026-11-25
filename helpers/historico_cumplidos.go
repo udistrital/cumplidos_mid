@@ -35,6 +35,7 @@ func GetEstadosPago(idPagoMensual string) (cambiosEstado []models.CambioEstadoPa
 				} else {
 					cambiosEstado[i].CargoResponsable = capitalizarPrimeraLetra(cambiosEstado[i].CargoResponsable)
 					cambiosEstado[i].NombreEstado = estado.Nombre
+					cambiosEstado[i].CodigoAbreviacion = estado.CodigoAbreviacion
 					cambiosEstado[i].DescripcionEstado = estado.Descripcion
 					cambiosEstado[i].PagoMensualId = idPagoMensual
 					cambiosEstado[i].NombreResponsable = nombreResponsable

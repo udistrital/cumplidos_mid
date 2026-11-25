@@ -9,6 +9,7 @@ type SolicitudPago struct {
 	Ano                  string
 	Mes                  string
 	Estado               string
+	CodigoAbreviacion    string
 	IdPagoMensual        string
 	NumeroContrato       string
 }
