@@ -315,18 +315,15 @@ func GetCumplidosRevertiblesPorOrdenador(NumDocumentoOrdenador string) (cumplido
 
 								//fmt.Println("ordenes de pago:"+pago_mensual.NumeroContrato+" - "+strconv.Itoa(int(pago_mensual.VigenciaContrato)), temp_ordenes_pago_tercero)
 								for _, orden_de_pago := range temp_ordenes_pago_tercero.OrdenesPago.Tercero {
-									mes := strings.Split(orden_de_pago.Detalle, " ")[5]
-									//fmt.Println("mes orden de pago", mes)
-									//fmt.Println("numero de mes", models.Meses[mes])
-									if models.Meses[mes] == int(pago_mensual.Mes) {
+									mesNum, _ := strconv.Atoi(orden_de_pago.Mes)
+									if mesNum == int(pago_mensual.Mes) {
 										existeOrdenPago = true
-										fmt.Println("Existe Orden de pago del CPS" + pago_mensual.NumeroContrato + "vigencia:" + strconv.Itoa(int(pago_mensual.VigenciaContrato)) + " mes " + mes)
 										break
 									}
 								}
 
 								if !existeOrdenPago {
-									fmt.Println("NO Existe Orden de pago del CPS" + pago_mensual.NumeroContrato + "vigencia:" + strconv.Itoa(int(pago_mensual.VigenciaContrato)) + " mes " + mes)
+									fmt.Println("NO Existe Orden de pago del CPS" + pago_mensual.NumeroContrato + "vigencia:" + strconv.Itoa(int(pago_mensual.VigenciaContrato)) + " mes " + strconv.Itoa(int(pago_mensual.Mes)))
 									var cumplidos_revertible models.PagoContratistaCdpRp
 									var outputError map[string]interface{}
 									cumplidos_revertible, outputError = getInfoPagoMensual(pago_mensual)
