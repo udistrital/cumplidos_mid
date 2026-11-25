@@ -73,9 +73,8 @@ func InformacionInforme(pago_mensual_id string) (informacion_informe models.Info
 		if response, err := getJsonTest(beego.AppConfig.String("UrlcrudCore")+"/ciudad/"+strconv.Itoa(informacion_persona_natural[0].IdCiudadExpedicionDocumento), &ciudad); (err == nil) && (response == 200) {
 			informacion_informe.InformacionContratista.CiudadExpedicion = ciudad.Nombre
 		} else {
-			logs.Error(err)
-			outputError = map[string]interface{}{"funcion": "/InformacionInforme/ciudad", "err": err, "status": "502"}
-			panic(outputError)
+			// No tumbar el informe completo por la ciudad; dejar campo vacío y continuar
+			logs.Error(fmt.Sprintf("ciudad id=%d: status=%d err=%v", informacion_persona_natural[0].IdCiudadExpedicionDocumento, response, err))
 		}
 	} else {
 		logs.Error(err)
