@@ -216,7 +216,6 @@ func SolicitudesPagoMensual(codigos_dependencias []string, vigencias []string, d
 		return nil, outputError
 	}
 
-
 	logs.Info("[SolicitudesPagoMensual] pagos=%d filtros_dep=%d", len(pagos_filtrados), len(filtros_dependencias))
 	for _, filtro_dependencia := range filtros_dependencias {
 		for _, pago_filtrado := range pagos_filtrados {
