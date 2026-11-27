@@ -19,8 +19,7 @@ func GetEstado(idEstado string) (estado *models.EstadoPagoMensual, outputError i
 	}()
 
 	var respuesta_peticion map[string]interface{}
-	///println(beego.AppConfig.String("UrlCrudCumplidos") + "/estado_pago_mensual/" + idEstado)
-	if response, err := getJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/estado_pago_mensual/"+idEstado, &respuesta_peticion); (err == nil) && (response == 200) {
+	if response, err := GetJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/estado_pago_mensual/"+idEstado, &respuesta_peticion); (err == nil) && (response == 200) {
 		//Ejecuta si no hay error y estado = 200
 		if respuesta_peticion != nil {
 			LimpiezaRespuestaRefactor(respuesta_peticion, &estado)
@@ -28,6 +27,7 @@ func GetEstado(idEstado string) (estado *models.EstadoPagoMensual, outputError i
 		}
 	} else {
 		//Ejecuta si hay un error o status !=200
+		outputError = map[string]interface{}{"funcion": "/GetEstado", "err": err, "status": "502"}
 		return nil, outputError
 	}
 

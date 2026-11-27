@@ -1,7 +1,6 @@
 package helpers
 
 import (
-	"fmt"
 	"strconv"
 
 	"github.com/astaxie/beego"
@@ -12,7 +11,6 @@ import (
 func Informe(pago_mensual_id string) (informe []models.Informe, outputError map[string]interface{}) {
 	defer func() {
 		if err := recover(); err != nil {
-			//fmt.Println("error", err)
 			outputError = map[string]interface{}{"funcion": "/Informe", "err": err, "status": "502"}
 			panic(outputError)
 		}
@@ -22,13 +20,12 @@ func Informe(pago_mensual_id string) (informe []models.Informe, outputError map[
 	var query string
 	var respuesta_peticion map[string]interface{}
 	query = "PagoMensualId.Id:" + pago_mensual_id
-	fmt.Println(beego.AppConfig.String("UrlCrudCumplidos") + "/informe/?query=" + query)
-	if response, err := getJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/informe/?query="+query, &respuesta_peticion); (err == nil) && (response == 200) {
+	if response, err := GetJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/informe/?query="+query, &respuesta_peticion); (err == nil) && (response == 200) {
 		if len(respuesta_peticion["Data"].([]interface{})[0].(map[string]interface{})) != 0 {
 
 			LimpiezaRespuestaRefactor(respuesta_peticion, &informe)
 			var pagos_mensuales []models.PagoMensual
-			if response, err := getJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/pago_mensual/?query=Id:"+pago_mensual_id, &respuesta_peticion); (err == nil) && (response == 200) {
+			if response, err := GetJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/pago_mensual/?query=Id:"+pago_mensual_id, &respuesta_peticion); (err == nil) && (response == 200) {
 				LimpiezaRespuestaRefactor(respuesta_peticion, &pagos_mensuales)
 				informe[0].PagoMensualId.NumeroContrato = pagos_mensuales[0].NumeroContrato
 				informe[0].PagoMensualId.VigenciaContrato = pagos_mensuales[0].VigenciaContrato
@@ -65,7 +62,7 @@ func Informe(pago_mensual_id string) (informe []models.Informe, outputError map[
 func GetActividadesEspecificas(idInforme string) (actividades_especificas []models.ActividadEspecifica, outputError map[string]interface{}) {
 	defer func() {
 		if err := recover(); err != nil {
-			//fmt.Println("error", err)
+
 			outputError = map[string]interface{}{"funcion": "/GetActividadesEspecificas", "err": err, "status": "502"}
 			panic(outputError)
 		}
@@ -75,8 +72,7 @@ func GetActividadesEspecificas(idInforme string) (actividades_especificas []mode
 	var query string
 	var respuesta_peticion map[string]interface{}
 	query = "informeid:" + idInforme + ",Activo:true"
-	fmt.Println(beego.AppConfig.String("UrlCrudCumplidos") + "/actividad_especifica/?query=" + query + "&limit=-1&sortby=FechaCreacion&order=asc")
-	if response, err := getJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/actividad_especifica/?query="+query+"&limit=-1&sortby=FechaCreacion&order=asc", &respuesta_peticion); (err == nil) && (response == 200) {
+	if response, err := GetJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/actividad_especifica/?query="+query+"&limit=-1&sortby=FechaCreacion&order=asc", &respuesta_peticion); (err == nil) && (response == 200) {
 		if len(respuesta_peticion["Data"].([]interface{})[0].(map[string]interface{})) != 0 {
 
 			LimpiezaRespuestaRefactor(respuesta_peticion, &actividades_especificas)
@@ -103,7 +99,7 @@ func GetActividadesEspecificas(idInforme string) (actividades_especificas []mode
 func GetActividadesRealizadas(idActividadEspecifica string) (actividades_realizadas []models.ActividadRealizada, outputError map[string]interface{}) {
 	defer func() {
 		if err := recover(); err != nil {
-			//fmt.Println("error", err)
+
 			outputError = map[string]interface{}{"funcion": "/GetActividadesRealizadas", "err": err, "status": "502"}
 			panic(outputError)
 		}
@@ -113,8 +109,7 @@ func GetActividadesRealizadas(idActividadEspecifica string) (actividades_realiza
 	var query string
 	var respuesta_peticion map[string]interface{}
 	query = "actividadespecificaid:" + idActividadEspecifica + ",Activo:true"
-	fmt.Println(beego.AppConfig.String("UrlCrudCumplidos") + "/actividad_realizada/?query=" + query + "&limit=-1&sortby=FechaCreacion&order=asc")
-	if response, err := getJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/actividad_realizada/?query="+query+"&limit=-1&sortby=FechaCreacion&order=asc", &respuesta_peticion); (err == nil) && (response == 200) {
+	if response, err := GetJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/actividad_realizada/?query="+query+"&limit=-1&sortby=FechaCreacion&order=asc", &respuesta_peticion); (err == nil) && (response == 200) {
 		if len(respuesta_peticion["Data"].([]interface{})[0].(map[string]interface{})) != 0 {
 
 			LimpiezaRespuestaRefactor(respuesta_peticion, &actividades_realizadas)
@@ -134,7 +129,7 @@ func GetActividadesRealizadas(idActividadEspecifica string) (actividades_realiza
 func AddInforme(informe models.Informe) (response map[string]interface{}, outputError map[string]interface{}) {
 	defer func() {
 		if err := recover(); err != nil {
-			//fmt.Println("error", err)
+
 			outputError = map[string]interface{}{"funcion": "/AddInforme", "err": err, "status": "502"}
 			panic(outputError)
 		}
@@ -174,7 +169,7 @@ func AddInforme(informe models.Informe) (response map[string]interface{}, output
 func AddActividadEspecifica(actividad_especifica map[string]interface{}) (actividad_especifica_creada models.ActividadEspecifica, outputError map[string]interface{}) {
 	defer func() {
 		if err := recover(); err != nil {
-			//fmt.Println("error", err)
+
 			outputError = map[string]interface{}{"funcion": "/AddActividadEspecifica", "err": err, "status": "502"}
 			panic(outputError)
 		}
@@ -195,7 +190,7 @@ func AddActividadEspecifica(actividad_especifica map[string]interface{}) (activi
 func AddActividadRealizada(actividad_realizada map[string]interface{}) (actividad_realizada_creada models.ActividadRealizada, outputError map[string]interface{}) {
 	defer func() {
 		if err := recover(); err != nil {
-			//fmt.Println("error", err)
+
 			outputError = map[string]interface{}{"funcion": "/AddActividadRealizada", "err": err, "status": "502"}
 			panic(outputError)
 		}
@@ -215,6 +210,10 @@ func AddActividadRealizada(actividad_realizada map[string]interface{}) (activida
 func UpdateInformeById(informe models.Informe) (outputError map[string]interface{}) {
 	defer func() {
 		if err := recover(); err != nil {
+<<<<<<< HEAD
+=======
+
+>>>>>>> origin/feature/cumpliditos
 			outputError = map[string]interface{}{"funcion": "/UpdateInforme", "err": err, "status": "502"}
 			panic(outputError)
 		}
@@ -251,7 +250,12 @@ func UpdateInformeById(informe models.Informe) (outputError map[string]interface
 		query := "informeid:" + id
 		var actividades_actuales []models.ActividadEspecifica
 		var respuesta_peticion map[string]interface{}
+<<<<<<< HEAD
 		if response, err := getJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/actividad_especifica/?query="+query+"&limit=-1&sortby=FechaCreacion&order=asc", &respuesta_peticion); (err == nil) && (response == 200) {
+=======
+		//consulta todas las antiguas actividades especificas
+		if response, err := GetJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/actividad_especifica/?query="+query+"&limit=-1&sortby=FechaCreacion&order=asc", &respuesta_peticion); (err == nil) && (response == 200) {
+>>>>>>> origin/feature/cumpliditos
 			if len(respuesta_peticion["Data"].([]interface{})[0].(map[string]interface{})) != 0 {
 				LimpiezaRespuestaRefactor(respuesta_peticion, &actividades_actuales)
 			}
@@ -285,7 +289,7 @@ func UpdateInformeById(informe models.Informe) (outputError map[string]interface
 func UltimoInformeContratista(pago_mensual_id string) (informe []models.Informe, outputError map[string]interface{}) {
 	defer func() {
 		if err := recover(); err != nil {
-			//fmt.Println("error", err)
+
 			outputError = map[string]interface{}{"funcion": "/UltimoInformeContratista", "err": err, "status": "502"}
 			panic(outputError)
 		}
@@ -293,7 +297,7 @@ func UltimoInformeContratista(pago_mensual_id string) (informe []models.Informe,
 
 	var respuesta_peticion map[string]interface{}
 	var pagos_mensuales []models.PagoMensual
-	if response, err := getJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/pago_mensual/?query=Id:"+pago_mensual_id, &respuesta_peticion); (err == nil) && (response == 200) {
+	if response, err := GetJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/pago_mensual/?query=Id:"+pago_mensual_id, &respuesta_peticion); (err == nil) && (response == 200) {
 		LimpiezaRespuestaRefactor(respuesta_peticion, &pagos_mensuales)
 		if len(pagos_mensuales) > 0 {
 			query := "PagoMensualId.NumeroContrato:" + pagos_mensuales[0].NumeroContrato + ",PagoMensualId.VigenciaContrato:" + strconv.Itoa(int(pagos_mensuales[0].VigenciaContrato)) + ",PagoMensualId.DocumentoPersonaId:" + pagos_mensuales[0].DocumentoPersonaId
@@ -301,8 +305,7 @@ func UltimoInformeContratista(pago_mensual_id string) (informe []models.Informe,
 			sortby := "&sortby=PagoMensualId.Ano,PagoMensualId.Mes"
 			limit := "&limit=1"
 
-			fmt.Println(beego.AppConfig.String("UrlCrudCumplidos") + "/informe/?query=" + query + sortby + order + limit)
-			if response, err := getJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/informe/?query="+query+sortby+order+limit, &respuesta_peticion); (err == nil) && (response == 200) {
+			if response, err := GetJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/informe/?query="+query+sortby+order+limit, &respuesta_peticion); (err == nil) && (response == 200) {
 				if len(respuesta_peticion["Data"].([]interface{})[0].(map[string]interface{})) != 0 {
 
 					LimpiezaRespuestaRefactor(respuesta_peticion, &informe)
@@ -325,7 +328,4 @@ func UltimoInformeContratista(pago_mensual_id string) (informe []models.Informe,
 		return nil, outputError
 	}
 
-	// var aux_informe models.Informe
-
-	return
 }

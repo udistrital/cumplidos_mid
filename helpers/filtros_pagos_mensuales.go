@@ -38,7 +38,7 @@ func GetPagosFiltrados(numeros_contratos []string, numeros_documentos []string, 
 	sortby := "&sortby=Ano,Mes,DocumentoPersonaId"
 	limit := "&limit=0"
 
-	if response, err := getJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/pago_mensual/"+query+sortby+order+limit, &respuesta_peticion); (err == nil) && (response == 200) {
+	if response, err := GetJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/pago_mensual/"+query+sortby+order+limit, &respuesta_peticion); (err == nil) && (response == 200) {
 		if respuesta_peticion != nil {
 			LimpiezaRespuestaRefactor(respuesta_peticion, &PagoMensual)
 			return PagoMensual, nil
@@ -282,5 +282,4 @@ func GetInformacionContrato(num_contrato_suscrito string, vigencia string) (info
 		return informacion_contrato, outputError
 	}
 
-	return informacion_contrato, nil
 }

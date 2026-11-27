@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/astaxie/beego/logs"
@@ -40,7 +41,7 @@ func ContratosContratista(numero_documento string) (contratos_disponibilidad_rp 
 				// Obtener la unidad ejecutora desde el contrato
 				unidadEjecucion := "0" + contrato.Contrato.UnidadEjecutora
 
-				if cdprp, outputError := GetRP(contrato_persona.NumeroCDP, contrato_persona.Vigencia_cdp, unidadEjecucion); outputError == nil {
+				if cdprp, outputError := GetRP(contrato_persona.NumeroCDP, vigenciaCDP, unidadEjecucion); outputError == nil {
 					for _, rp := range cdprp.CdpXRp.CdpRp {
 						var contrato_disponibilidad_rp models.ContratoDisponibilidadRp
 						contrato_disponibilidad_rp.NumeroContratoSuscrito = contrato_persona.NumeroContrato
@@ -94,6 +95,19 @@ func GetRP(numero_cdp string, vigencia_cdp string, unidad_ejecucion string) (rp 
 		}
 	}()
 
+	numero_cdp = strings.TrimSpace(numero_cdp)
+	vigencia_cdp = strings.TrimSpace(vigencia_cdp)
+	unidad_ejecucion = strings.TrimSpace(unidad_ejecucion)
+	anioCDP, err := strconv.Atoi(vigencia_cdp)
+	if numero_cdp == "" || unidad_ejecucion == "" || err != nil || anioCDP <= 0 {
+		logs.Warn("Consulta cdprp omitida por parametros incompletos o invalidos: cdp=%q, vigencia_cdp=%q, unidad=%q", numero_cdp, vigencia_cdp, unidad_ejecucion)
+		return rp, map[string]interface{}{
+			"funcion": "/GetRP",
+			"err":     "Parametros CDP/RP incompletos o invalidos",
+			"status":  "400",
+		}
+	}
+
 	var temp map[string]interface{}
 	var temp_cdp_rp models.InformacionCdpRp
 
@@ -134,14 +148,12 @@ func GetContratosPersona(num_documento string) (contratos_persona models.Informa
 
 	var temp map[string]interface{}
 	var contratos models.InformacionContratosPersona
-	fmt.Println(beego.AppConfig.String("UrlAdministrativaJBPM") + "/contratos_contratista/" + num_documento)
 	if response, err := getJsonWSO2Test(beego.AppConfig.String("UrlAdministrativaJBPM")+"/contratos_contratista/"+num_documento, &temp); (err == nil) && (response == 200) {
 		json_contratos, error_json := json.Marshal(temp)
 		if error_json == nil {
 			err := json.Unmarshal(json_contratos, &contratos)
 			if err == nil {
 				contratos_persona = contratos
-				//fmt.Println("Contratos personas", contratos_persona)
 				return contratos_persona, nil
 			} else {
 				logs.Error(err)
@@ -161,8 +173,6 @@ func GetContratosPersona(num_documento string) (contratos_persona models.Informa
 		return contratos_persona, outputError
 	}
 
-	return contratos_persona, nil
-
 }
 
 func GetContrato(num_contrato_suscrito string, vigencia string) (informacion_contrato models.InformacionContrato, outputError map[string]interface{}) {
@@ -175,7 +185,6 @@ func GetContrato(num_contrato_suscrito string, vigencia string) (informacion_con
 	}()
 
 	var temp map[string]interface{}
-	//fmt.Println(beego.AppConfig.String("UrlAdministrativaJBPM") + "/" + "contrato/" + num_contrato_suscrito + "/" + vigencia)
 	if response, err := getJsonWSO2Test(beego.AppConfig.String("UrlAdministrativaJBPM")+"/"+"contrato/"+num_contrato_suscrito+"/"+vigencia, &temp); (err == nil) && (response == 200) {
 		json_contrato, error_json := json.Marshal(temp)
 		if error_json == nil {
@@ -206,7 +215,6 @@ func GetContrato(num_contrato_suscrito string, vigencia string) (informacion_con
 		return informacion_contrato, outputError
 	}
 
-	return informacion_contrato, nil
 }
 
 func GetInformacionContratoContratista(num_contrato_suscrito string, vigencia string) (informacion_contrato_contratista models.InformacionContratoContratista, outputError map[string]interface{}) {
@@ -247,8 +255,7 @@ func GetInformacionContratoContratista(num_contrato_suscrito string, vigencia st
 func GetActaDeInicio(numero_contrato string, vigencia_contrato int) (acta_inicio models.ActaInicio, outputError map[string]interface{}) {
 
 	var actasInicio []models.ActaInicio
-	fmt.Println(beego.AppConfig.String("UrlcrudAgora") + "/acta_inicio/?query=NumeroContrato:" + numero_contrato + ",Vigencia:" + strconv.Itoa(vigencia_contrato))
-	if response, err := getJsonTest(beego.AppConfig.String("UrlcrudAgora")+"/acta_inicio/?query=NumeroContrato:"+numero_contrato+",Vigencia:"+strconv.Itoa(vigencia_contrato), &actasInicio); (err == nil) && (response == 200) {
+	if response, err := GetJsonTest(beego.AppConfig.String("UrlcrudAgora")+"/acta_inicio/?query=NumeroContrato:"+numero_contrato+",Vigencia:"+strconv.Itoa(vigencia_contrato), &actasInicio); (err == nil) && (response == 200) {
 		if len(actasInicio) == 0 {
 			outputError = map[string]interface{}{"funcion": "/getInformacionContratosContratista", "err": errors.New("No se encontro acta de inicio"), "status": "502"}
 			return acta_inicio, outputError

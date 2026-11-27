@@ -396,7 +396,7 @@
                 }
             }
         },
-        "/solicitudes_ordenador_contratistas/certificaciones/{dependencia}/{mes}/{ano}": {
+        "/solicitudes_ordenador_contratistas/certificaciones": {
             "get": {
                 "tags": [
                     "solicitudes_ordenador_contratistas"
@@ -405,24 +405,29 @@
                 "operationId": "SolicitudesOrdenadorContratistasController.certificacion_cumplidos_contratistas",
                 "parameters": [
                     {
-                        "in": "path",
+                        "in": "query",
+                        "name": "fechaInicio",
+                        "description": "Fecha inicio de aprobación en formato YYYY-MM-DD",
+                        "required": true,
+                        "type": "string"
+                    },
+                    {
+                        "in": "query",
                         "name": "dependencia",
-                        "description": "Dependencia supervisor",
+                        "description": "Código de la dependencia",
                         "required": true,
                         "type": "string"
                     },
                     {
-                        "in": "path",
+                        "in": "query",
                         "name": "mes",
-                        "description": "Mes del certificado",
-                        "required": true,
+                        "description": "Mes del periodo del cumplido en formato MM",
                         "type": "string"
                     },
                     {
-                        "in": "path",
-                        "name": "ano",
-                        "description": "Año del certificado",
-                        "required": true,
+                        "in": "query",
+                        "name": "anio",
+                        "description": "Año del periodo del cumplido en formato YYYY",
                         "type": "string"
                     }
                 ],
@@ -845,6 +850,7 @@
         }
     },
     "definitions": {
+<<<<<<< HEAD
         "24281.0xc0004d12c0.false": {
             "title": "false",
             "type": "object"
@@ -866,6 +872,29 @@
             "type": "object"
         },
         "44199.0xc00027cf90.false": {
+=======
+        "17333.0xc00057ed50.false": {
+            "title": "false",
+            "type": "object"
+        },
+        "17613.0xc00057ed80.false": {
+            "title": "false",
+            "type": "object"
+        },
+        "17674.0xc00057edb0.false": {
+            "title": "false",
+            "type": "object"
+        },
+        "17795.0xc00057ee10.false": {
+            "title": "false",
+            "type": "object"
+        },
+        "17946.0xc00057ee40.false": {
+            "title": "false",
+            "type": "object"
+        },
+        "33694.0xc0005eea80.false": {
+>>>>>>> origin/feature/cumpliditos
             "title": "false",
             "type": "object"
         },
@@ -1357,13 +1386,21 @@
                     "type": "string"
                 },
                 "CDP": {
+<<<<<<< HEAD
                     "$ref": "#/definitions/24561.0xc0004d12f0.false"
+=======
+                    "$ref": "#/definitions/17613.0xc00057ed80.false"
+>>>>>>> origin/feature/cumpliditos
                 },
                 "Dependencia": {
                     "type": "string"
                 },
                 "EjecutadoDinero": {
+<<<<<<< HEAD
                     "$ref": "#/definitions/24894.0xc0004d13b0.false"
+=======
+                    "$ref": "#/definitions/17946.0xc00057ee40.false"
+>>>>>>> origin/feature/cumpliditos
                 },
                 "FechaCPS": {
                     "type": "string"
@@ -1380,7 +1417,11 @@
                     "$ref": "#/definitions/models.FechasConNovedades"
                 },
                 "InformacionContratista": {
+<<<<<<< HEAD
                     "$ref": "#/definitions/24743.0xc0004d1380.false"
+=======
+                    "$ref": "#/definitions/17795.0xc00057ee10.false"
+>>>>>>> origin/feature/cumpliditos
                 },
                 "Novedades": {
                     "type": "array",
@@ -1392,13 +1433,21 @@
                     "type": "string"
                 },
                 "RP": {
+<<<<<<< HEAD
                     "$ref": "#/definitions/24622.0xc0004d1320.false"
+=======
+                    "$ref": "#/definitions/17674.0xc00057edb0.false"
+>>>>>>> origin/feature/cumpliditos
                 },
                 "Sede": {
                     "type": "string"
                 },
                 "Supervisor": {
+<<<<<<< HEAD
                     "$ref": "#/definitions/24281.0xc0004d12c0.false"
+=======
+                    "$ref": "#/definitions/17333.0xc00057ed50.false"
+>>>>>>> origin/feature/cumpliditos
                 },
                 "ValorContrato": {
                     "type": "integer",
@@ -1825,7 +1874,11 @@
                     "format": "datetime"
                 },
                 "Periodo": {
+<<<<<<< HEAD
                     "$ref": "#/definitions/44199.0xc00027cf90.false"
+=======
+                    "$ref": "#/definitions/33694.0xc0005eea80.false"
+>>>>>>> origin/feature/cumpliditos
                 }
             }
         }
