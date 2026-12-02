@@ -210,10 +210,6 @@ func AddActividadRealizada(actividad_realizada map[string]interface{}) (activida
 func UpdateInformeById(informe models.Informe) (outputError map[string]interface{}) {
 	defer func() {
 		if err := recover(); err != nil {
-<<<<<<< HEAD
-=======
-
->>>>>>> origin/feature/cumpliditos
 			outputError = map[string]interface{}{"funcion": "/UpdateInforme", "err": err, "status": "502"}
 			panic(outputError)
 		}
@@ -250,12 +246,8 @@ func UpdateInformeById(informe models.Informe) (outputError map[string]interface
 		query := "informeid:" + id
 		var actividades_actuales []models.ActividadEspecifica
 		var respuesta_peticion map[string]interface{}
-<<<<<<< HEAD
-		if response, err := getJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/actividad_especifica/?query="+query+"&limit=-1&sortby=FechaCreacion&order=asc", &respuesta_peticion); (err == nil) && (response == 200) {
-=======
 		//consulta todas las antiguas actividades especificas
 		if response, err := GetJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/actividad_especifica/?query="+query+"&limit=-1&sortby=FechaCreacion&order=asc", &respuesta_peticion); (err == nil) && (response == 200) {
->>>>>>> origin/feature/cumpliditos
 			if len(respuesta_peticion["Data"].([]interface{})[0].(map[string]interface{})) != 0 {
 				LimpiezaRespuestaRefactor(respuesta_peticion, &actividades_actuales)
 			}

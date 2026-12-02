@@ -222,12 +222,12 @@ func TraerInfoOrdenador(numero_contrato string, vigencia string) (informacion_or
 	}
 
 	//RFC 45758 Se consulta el ordenador inmediatamente anterior a la fecha de registro del contrato
-	if response, err := getJsonTest(beego.AppConfig.String("UrlcrudAgora")+"/ordenadores/?query=IdOrdenador:"+ordenadorGastoId+",FechaInicio__lte:"+fecha[1]+"/"+fecha[2]+"/"+fecha[0]+",FechaFin__gte:"+fecha[1]+"/"+fecha[2]+"/"+fecha[0]+"&sortby=FechaFin&order=desc&limit=1", &ordenadores); (err == nil) && (response == 200) {
+	if response, err := GetJsonTest(beego.AppConfig.String("UrlcrudAgora")+"/ordenadores/?query=IdOrdenador:"+ordenadorGastoId+",FechaInicio__lte:"+fecha[1]+"/"+fecha[2]+"/"+fecha[0]+",FechaFin__gte:"+fecha[1]+"/"+fecha[2]+"/"+fecha[0]+"&sortby=FechaFin&order=desc&limit=1", &ordenadores); (err == nil) && (response == 200) {
 
 		for _, ordenador := range ordenadores {
 
 			//RFC 45758 Se consulta el ordenador más reciente vinculado al rol obtenido con la consulta anterior
-			if response, err := getJsonTest(beego.AppConfig.String("UrlcrudAgora")+"/ordenadores/?query=RolId:"+strconv.Itoa(ordenador.RolId)+"&sortby=FechaInicio&order=desc&limit=1", &ordenadores); (err == nil) && (response == 200) {
+			if response, err := GetJsonTest(beego.AppConfig.String("UrlcrudAgora")+"/ordenadores/?query=RolId:"+strconv.Itoa(ordenador.RolId)+"&sortby=FechaInicio&order=desc&limit=1", &ordenadores); (err == nil) && (response == 200) {
 
 				for _, ordenador := range ordenadores {
 					informacion_ordenador.NumeroDocumento = ordenador.Documento

@@ -34,18 +34,6 @@ func (e *EstadoPagoMensualReferencia) UnmarshalJSON(data []byte) error {
 }
 
 type CambioEstadoPago struct {
-<<<<<<< HEAD
-	Id                     int
-	EstadoPagoMensualId    int
-	DocumentoResponsableId string
-	CargoResponsable       string
-	PagoMensualId          string
-	FechaCreacion          time.Time
-	NombreEstado           string
-	CodigoAbreviacion      string
-	DescripcionEstado      string
-	NombreResponsable      string
-=======
 	Id                     int                         `json:"Id"`
 	EstadoPagoMensualId    EstadoPagoMensualReferencia `json:"EstadoPagoMensualId"`
 	DocumentoResponsableId string                      `json:"DocumentoResponsableId"`
@@ -72,5 +60,4 @@ type CambioEstadoPago struct {
 	NombreEstado      string
 	DescripcionEstado string
 	NombreResponsable string
->>>>>>> origin/feature/cumpliditos
 }

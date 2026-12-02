@@ -86,14 +86,10 @@ func sendJson3(url string, trequest string, target interface{}, datajson interfa
 func GetJsonTest(url string, target interface{}) (status int, err error) {
 	r, err := http.Get(url)
 	if err != nil {
-<<<<<<< HEAD
 		if r == nil {
 			return 0, err
 		}
 		return r.StatusCode, err
-=======
-		return 0, err
->>>>>>> origin/feature/cumpliditos
 	}
 	defer func() {
 		if err := r.Body.Close(); err != nil {

@@ -32,12 +32,6 @@ func ValidarPeriodoCargaCumplido(dependencia_supervisor string, anio string, mes
 			if fechas_periodo_parametrizado.FechaInicio.Year() == 1 && fechas_periodo_parametrizado.FechaFin.Year() == 1 { //Sin periodo parametrizado
 				Validacion.CargaHabilitada = true
 			} else { //Periodo parametrizado
-<<<<<<< HEAD
-=======
-				fechas_periodo_parametrizado.FechaInicio = fechas_periodo_parametrizado.FechaInicio.Add(-time.Hour*time.Duration(fechas_periodo_parametrizado.FechaInicio.Hour()) - time.Minute*time.Duration(fechas_periodo_parametrizado.FechaInicio.Minute()) - time.Second*time.Duration(fechas_periodo_parametrizado.FechaInicio.Second()))
-				fechas_periodo_parametrizado.FechaFin = fechas_periodo_parametrizado.FechaFin.Add(-time.Hour*time.Duration(fechas_periodo_parametrizado.FechaFin.Hour()) - time.Minute*time.Duration(fechas_periodo_parametrizado.FechaFin.Minute()) - time.Second*time.Duration(fechas_periodo_parametrizado.FechaFin.Second()))
-				fechas_periodo_parametrizado.FechaFin = fechas_periodo_parametrizado.FechaFin.Add(time.Hour*23 + time.Minute*59 + time.Second*59)
->>>>>>> origin/feature/cumpliditos
 				Validacion.Periodo.Inicio = fechas_periodo_parametrizado.FechaInicio
 				Validacion.Periodo.Fin = fechas_periodo_parametrizado.FechaFin
 				if fecha_actual.Before(fechas_periodo_parametrizado.FechaFin) && fecha_actual.After(fechas_periodo_parametrizado.FechaInicio) { //dentro del periodo patrametrizado
