@@ -169,6 +169,9 @@ func TraerInfoOrdenador(numero_contrato string, vigencia string) (informacion_or
 	var cargoSupervisor string
 	var documentoSupervisor string
 
+	// NOTA: CORRECCIÓN — panic por FechaRegistro vacía en contrato_elaborado.
+	// strings.Split("", "+") devuelve [""], len(fecha) < 3 → panic 502. Se añadió
+	// guard + fallback a GetContrato cuando FechaRegistro está ausente o el servicio falla.
 	// --- Ruta primaria: contrato_elaborado ---
 	var temp map[string]interface{}
 	usarFallback := false
@@ -233,6 +236,9 @@ func TraerInfoOrdenador(numero_contrato string, vigencia string) (informacion_or
 					informacion_ordenador.NumeroDocumento = ordenador.Documento
 					informacion_ordenador.Cargo = ordenador.RolOrdenador
 					informacion_ordenador.Nombre = ordenador.NombreOrdenador
+					// NOTA: EXTENSIÓN — CargoSupervisor y DocumentoSupervisor no estaban en el
+					// modelo original de InformacionOrdenador. Se añaden para que el MF pueda
+					// mostrar datos del supervisor en el informe sin consultas adicionales.
 					informacion_ordenador.CargoSupervisor = cargoSupervisor
 					informacion_ordenador.DocumentoSupervisor = documentoSupervisor
 				}
@@ -375,6 +381,8 @@ func TraerEnlacesDocumentosAsociadosPagoMensual(pago_mensual_id string) (documen
 		if len(soportes_pagos_mensuales) != 0 {
 			var ids_documentos []string
 			for _, soporte_pago_mensual := range soportes_pagos_mensuales {
+				// NOTA: CORRECCIÓN — patrón Data:[{}]: el CRUD devuelve un slice con un elemento
+				// vacío (todos campos a cero) cuando no hay registros. Documento == 0 lo detecta.
 				// Documento == 0 indica que el CRUD devolvió [{}] (vacío en Beego).
 				// En producción solo genera una consulta espuria; en local causa 502
 				// porque la URL del gateway devuelve un objeto de error 401 que no

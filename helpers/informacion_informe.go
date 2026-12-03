@@ -73,6 +73,9 @@ func InformacionInforme(pago_mensual_id string) (informacion_informe models.Info
 		if response, err := GetJsonTest(beego.AppConfig.String("UrlcrudCore")+"/ciudad/"+strconv.Itoa(informacion_persona_natural[0].IdCiudadExpedicionDocumento), &ciudad); (err == nil) && (response == 200) {
 			informacion_informe.InformacionContratista.CiudadExpedicion = ciudad.Nombre
 		} else {
+			// NOTA: CORRECCIÓN — la consulta de ciudad bloqueaba el informe completo cuando
+			// fallaba (el gateway core_api no estaba registrado en apioas). La ciudad es un
+			// campo decorativo del certificado PDF; no debe impedir construir el informe.
 			// No tumbar el informe completo por la ciudad; dejar campo vacío y continuar
 			logs.Error(fmt.Sprintf("ciudad id=%d: status=%d err=%v", informacion_persona_natural[0].IdCiudadExpedicionDocumento, response, err))
 		}

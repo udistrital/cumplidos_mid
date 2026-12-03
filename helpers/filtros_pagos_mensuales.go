@@ -231,6 +231,8 @@ func SolicitudesPagoMensual(codigos_dependencias []string, vigencias []string, d
 					filtro_pago_dependencia.Vigencia = strconv.FormatFloat(pago_filtrado.VigenciaContrato, 'f', 0, 64)
 					filtro_pago_dependencia.Ano = strconv.FormatFloat(pago_filtrado.Ano, 'f', 0, 64)
 					filtro_pago_dependencia.Mes = strconv.FormatFloat(pago_filtrado.Mes, 'f', 0, 64)
+					// NOTA: EXTENSIÓN — CodigoAbreviacion se extrae de la FK expandida EstadoPagoMensualId
+					// para que el MF muestre la pastilla de color sin consultas adicionales al CRUD.
 					filtro_pago_dependencia.Estado = pago_filtrado.EstadoPagoMensualId.Nombre
 					filtro_pago_dependencia.CodigoAbreviacion = pago_filtrado.EstadoPagoMensualId.CodigoAbreviacion
 					filtro_pago_dependencia.DocumentoContratista = informacion_contrato_contratista.InformacionContratista.Documento.Numero

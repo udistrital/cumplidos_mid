@@ -215,7 +215,8 @@ func UpdateInformeById(informe models.Informe) (outputError map[string]interface
 		}
 	}()
 
-	// Nota: esta función realiza varias llamadas HTTP independientes al CRUD sin
+	// NOTA: DECISIÓN — insert-first / delete-last para reducir riesgo de pérdida de datos.
+	// Esta función realiza varias llamadas HTTP independientes al CRUD sin
 	// transacción envolvente. Para minimizar el riesgo ante fallos parciales se sigue
 	// el orden insert-first / delete-last:
 	//   1. Actualizar la cabecera del informe.

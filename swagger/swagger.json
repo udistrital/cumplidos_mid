@@ -850,51 +850,27 @@
         }
     },
     "definitions": {
-<<<<<<< HEAD
-        "24281.0xc0004d12c0.false": {
+        "17876.0xc0004e6000.false": {
             "title": "false",
             "type": "object"
         },
-        "24561.0xc0004d12f0.false": {
+        "18156.0xc0004e6030.false": {
             "title": "false",
             "type": "object"
         },
-        "24622.0xc0004d1320.false": {
+        "18217.0xc0004e6060.false": {
             "title": "false",
             "type": "object"
         },
-        "24743.0xc0004d1380.false": {
+        "18338.0xc0004e61b0.false": {
             "title": "false",
             "type": "object"
         },
-        "24894.0xc0004d13b0.false": {
+        "18489.0xc0004e61e0.false": {
             "title": "false",
             "type": "object"
         },
-        "44199.0xc00027cf90.false": {
-=======
-        "17333.0xc00057ed50.false": {
-            "title": "false",
-            "type": "object"
-        },
-        "17613.0xc00057ed80.false": {
-            "title": "false",
-            "type": "object"
-        },
-        "17674.0xc00057edb0.false": {
-            "title": "false",
-            "type": "object"
-        },
-        "17795.0xc00057ee10.false": {
-            "title": "false",
-            "type": "object"
-        },
-        "17946.0xc00057ee40.false": {
-            "title": "false",
-            "type": "object"
-        },
-        "33694.0xc0005eea80.false": {
->>>>>>> origin/feature/cumpliditos
+        "34338.0xc0001d76e0.false": {
             "title": "false",
             "type": "object"
         },
@@ -1386,21 +1362,13 @@
                     "type": "string"
                 },
                 "CDP": {
-<<<<<<< HEAD
-                    "$ref": "#/definitions/24561.0xc0004d12f0.false"
-=======
-                    "$ref": "#/definitions/17613.0xc00057ed80.false"
->>>>>>> origin/feature/cumpliditos
+                    "$ref": "#/definitions/18156.0xc0004e6030.false"
                 },
                 "Dependencia": {
                     "type": "string"
                 },
                 "EjecutadoDinero": {
-<<<<<<< HEAD
-                    "$ref": "#/definitions/24894.0xc0004d13b0.false"
-=======
-                    "$ref": "#/definitions/17946.0xc00057ee40.false"
->>>>>>> origin/feature/cumpliditos
+                    "$ref": "#/definitions/18489.0xc0004e61e0.false"
                 },
                 "FechaCPS": {
                     "type": "string"
@@ -1417,11 +1385,7 @@
                     "$ref": "#/definitions/models.FechasConNovedades"
                 },
                 "InformacionContratista": {
-<<<<<<< HEAD
-                    "$ref": "#/definitions/24743.0xc0004d1380.false"
-=======
-                    "$ref": "#/definitions/17795.0xc00057ee10.false"
->>>>>>> origin/feature/cumpliditos
+                    "$ref": "#/definitions/18338.0xc0004e61b0.false"
                 },
                 "Novedades": {
                     "type": "array",
@@ -1433,21 +1397,13 @@
                     "type": "string"
                 },
                 "RP": {
-<<<<<<< HEAD
-                    "$ref": "#/definitions/24622.0xc0004d1320.false"
-=======
-                    "$ref": "#/definitions/17674.0xc00057edb0.false"
->>>>>>> origin/feature/cumpliditos
+                    "$ref": "#/definitions/18217.0xc0004e6060.false"
                 },
                 "Sede": {
                     "type": "string"
                 },
                 "Supervisor": {
-<<<<<<< HEAD
-                    "$ref": "#/definitions/24281.0xc0004d12c0.false"
-=======
-                    "$ref": "#/definitions/17333.0xc00057ed50.false"
->>>>>>> origin/feature/cumpliditos
+                    "$ref": "#/definitions/17876.0xc0004e6000.false"
                 },
                 "ValorContrato": {
                     "type": "integer",
@@ -1874,11 +1830,7 @@
                     "format": "datetime"
                 },
                 "Periodo": {
-<<<<<<< HEAD
-                    "$ref": "#/definitions/44199.0xc00027cf90.false"
-=======
-                    "$ref": "#/definitions/33694.0xc0005eea80.false"
->>>>>>> origin/feature/cumpliditos
+                    "$ref": "#/definitions/34338.0xc0001d76e0.false"
                 }
             }
         }
