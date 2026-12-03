@@ -132,9 +132,35 @@ func FiltrosDependencia(dependencias []string, vigencias []string) (contratos []
 
 	if err == nil {
 
-		contratosMap := respuesta_peticion["contratos"].(map[string]interface{})["contrato"].([]interface{})
-		for _, contrato := range contratosMap {
-			contratoMap := contrato.(map[string]interface{})
+		contratosRaw, hasContratos := respuesta_peticion["contratos"]
+		if !hasContratos || contratosRaw == nil {
+			return contratos, nil
+		}
+		contratosWrapper, ok := contratosRaw.(map[string]interface{})
+		if !ok {
+			return contratos, nil
+		}
+		contratoRaw := contratosWrapper["contrato"]
+		if contratoRaw == nil {
+			return contratos, nil
+		}
+
+		// El servicio JBPM devuelve objeto en vez de array cuando hay un solo contrato
+		var contratosList []interface{}
+		switch v := contratoRaw.(type) {
+		case []interface{}:
+			contratosList = v
+		case map[string]interface{}:
+			contratosList = []interface{}{v}
+		default:
+			return contratos, nil
+		}
+
+		for _, contrato := range contratosList {
+			contratoMap, ok := contrato.(map[string]interface{})
+			if !ok {
+				continue
+			}
 			vigencia, _ := contratoMap["vigencia"].(string)
 			numeroContratoSuscrito, _ := contratoMap["numero_contrato_suscrito"].(string)
 			contratoModel := models.ContratoSuscritoDependencia{
@@ -142,8 +168,8 @@ func FiltrosDependencia(dependencias []string, vigencias []string) (contratos []
 				NumeroContratoSuscrito: numeroContratoSuscrito,
 			}
 			contratos = append(contratos, contratoModel)
-
 		}
+
 	} else {
 		outputError = map[string]interface{}{"funcion": "/FiltrosDependencia", "err": err, "status": "404"}
 		return nil, outputError
@@ -190,6 +216,7 @@ func SolicitudesPagoMensual(codigos_dependencias []string, vigencias []string, d
 		return nil, outputError
 	}
 
+	logs.Info("[SolicitudesPagoMensual] pagos=%d filtros_dep=%d", len(pagos_filtrados), len(filtros_dependencias))
 	for _, filtro_dependencia := range filtros_dependencias {
 		for _, pago_filtrado := range pagos_filtrados {
 			var filtro_pago_dependencia models.SolicitudPago
@@ -204,11 +231,10 @@ func SolicitudesPagoMensual(codigos_dependencias []string, vigencias []string, d
 					filtro_pago_dependencia.Vigencia = strconv.FormatFloat(pago_filtrado.VigenciaContrato, 'f', 0, 64)
 					filtro_pago_dependencia.Ano = strconv.FormatFloat(pago_filtrado.Ano, 'f', 0, 64)
 					filtro_pago_dependencia.Mes = strconv.FormatFloat(pago_filtrado.Mes, 'f', 0, 64)
-					if pago_filtrado.EstadoPagoMensualId != nil {
-						filtro_pago_dependencia.Estado = pago_filtrado.EstadoPagoMensualId.Nombre
-					} else {
-						filtro_pago_dependencia.Estado = ""
-					}
+					// NOTA: EXTENSIÓN — CodigoAbreviacion se extrae de la FK expandida EstadoPagoMensualId
+					// para que el MF muestre la pastilla de color sin consultas adicionales al CRUD.
+					filtro_pago_dependencia.Estado = pago_filtrado.EstadoPagoMensualId.Nombre
+					filtro_pago_dependencia.CodigoAbreviacion = pago_filtrado.EstadoPagoMensualId.CodigoAbreviacion
 					filtro_pago_dependencia.DocumentoContratista = informacion_contrato_contratista.InformacionContratista.Documento.Numero
 					filtro_pago_dependencia.NombreContratista = informacion_contrato_contratista.InformacionContratista.NombreCompleto
 					filtro_pago_dependencia.IdPagoMensual = strconv.Itoa(pago_filtrado.Id)

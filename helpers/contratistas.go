@@ -2,6 +2,7 @@ package helpers
 
 import (
 	"encoding/json"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -162,61 +163,98 @@ func TraerInfoOrdenador(numero_contrato string, vigencia string) (informacion_or
 		}
 	}()
 
-	var temp map[string]interface{}
-	var contrato_elaborado models.ContratoElaborado
-	//var informacion_ordenador models.InformacionOrdenador
 	var ordenadores []models.Ordenador
+	var ordenadorGastoId string
+	var fechaRegistro string
+	var cargoSupervisor string
+	var documentoSupervisor string
 
+	// NOTA: CORRECCIÓN — panic por FechaRegistro vacía en contrato_elaborado.
+	// strings.Split("", "+") devuelve [""], len(fecha) < 3 → panic 502. Se añadió
+	// guard + fallback a GetContrato cuando FechaRegistro está ausente o el servicio falla.
+	// --- Ruta primaria: contrato_elaborado ---
+	var temp map[string]interface{}
+	usarFallback := false
 	if response, err := getJsonWSO2Test(beego.AppConfig.String("UrlAdministrativaJBPM")+"/"+"contrato_elaborado/"+numero_contrato+"/"+vigencia, &temp); err == nil && temp != nil && response == 200 {
+		var contrato_elaborado models.ContratoElaborado
 		json_contrato_elaborado, error_json := json.Marshal(temp)
 		if error_json == nil {
 			if err := json.Unmarshal(json_contrato_elaborado, &contrato_elaborado); err == nil {
-				fecha := strings.Split(contrato_elaborado.Contrato.FechaRegistro, "+")
-				fecha = strings.Split(fecha[0], "-")
-
-				//RFC 45758 Se consulta el ordenador inmediatamente anterior a la fecha de registro del contrato
-				if response, err := GetJsonTest(beego.AppConfig.String("UrlcrudAgora")+"/ordenadores/?query=IdOrdenador:"+contrato_elaborado.Contrato.OrdenadorGasto+",FechaInicio__lte:"+fecha[1]+"/"+fecha[2]+"/"+fecha[0]+",FechaFin__gte:"+fecha[1]+"/"+fecha[2]+"/"+fecha[0]+"&sortby=FechaFin&order=desc&limit=1", &ordenadores); (err == nil) && (response == 200) {
-
-					for _, ordenador := range ordenadores {
-
-						//RFC 45758 Se consulta el ordenador más reciente vinculado al rol obtenido con la consulta anterior
-						if response, err := GetJsonTest(beego.AppConfig.String("UrlcrudAgora")+"/ordenadores/?query=RolId:"+strconv.Itoa(ordenador.RolId)+"&sortby=FechaInicio&order=desc&limit=1", &ordenadores); (err == nil) && (response == 200) {
-
-							for _, ordenador := range ordenadores {
-								informacion_ordenador.NumeroDocumento = ordenador.Documento
-								informacion_ordenador.Cargo = ordenador.RolOrdenador
-								informacion_ordenador.Nombre = ordenador.NombreOrdenador
-								//c.Data["json"] = informacion_ordenador
-							}
-						} else {
-							logs.Error(err)
-							outputError = map[string]interface{}{"funcion": "/TraerInfoOrdenador/ordenador", "err": err.Error(), "status": "502"}
-							return informacion_ordenador, outputError
-						}
-					}
-
+				if contrato_elaborado.Contrato.FechaRegistro != "" {
+					ordenadorGastoId = contrato_elaborado.Contrato.OrdenadorGasto
+					fechaRegistro = contrato_elaborado.Contrato.FechaRegistro
+					cargoSupervisor = contrato_elaborado.Contrato.Supervisor.Cargo
+					documentoSupervisor = contrato_elaborado.Contrato.Supervisor.DocumentoIdentificacion
 				} else {
-					logs.Error(err)
-					outputError = map[string]interface{}{"funcion": "/TraerInfoOrdenador/ordenadores", "err": err.Error(), "status": "502"}
-					return informacion_ordenador, outputError
+					logs.Warning(fmt.Sprintf("TraerInfoOrdenador: contrato_elaborado sin FechaRegistro para %s/%s, usando fallback GetContrato", numero_contrato, vigencia))
+					usarFallback = true
 				}
-
 			} else {
-				logs.Error(err)
-				outputError = map[string]interface{}{"funcion": "/TraerInfoOrdenador/Unmarshal", "err": err.Error(), "status": "502"}
-				return informacion_ordenador, outputError
-
+				logs.Warning(fmt.Sprintf("TraerInfoOrdenador: unmarshal contrato_elaborado fallido para %s/%s, usando fallback GetContrato: %v", numero_contrato, vigencia, err))
+				usarFallback = true
 			}
 		} else {
-			logs.Error(error_json.Error())
-			outputError = map[string]interface{}{"funcion": "/TraerInfoOrdenador/Marshal", "err": error_json.Error(), "status": "502"}
-			return informacion_ordenador, outputError
+			logs.Warning(fmt.Sprintf("TraerInfoOrdenador: marshal temp fallido para %s/%s, usando fallback GetContrato: %v", numero_contrato, vigencia, error_json))
+			usarFallback = true
 		}
 	} else {
-		logs.Error(err)
-		outputError = map[string]interface{}{"funcion": "/TraerInfoOrdenador/contrato_elaborado", "err": err.Error(), "status": "502"}
+		logs.Warning(fmt.Sprintf("TraerInfoOrdenador: contrato_elaborado no disponible para %s/%s, usando fallback GetContrato", numero_contrato, vigencia))
+		usarFallback = true
+	}
+
+	// --- Ruta de fallback: GetContrato ---
+	if usarFallback {
+		contrato, fallbackErr := GetContrato(numero_contrato, vigencia)
+		if fallbackErr != nil {
+			logs.Error(fallbackErr)
+			outputError = map[string]interface{}{"funcion": "/TraerInfoOrdenador/fallback", "err": fallbackErr, "status": "502"}
+			return informacion_ordenador, outputError
+		}
+		ordenadorGastoId = contrato.Contrato.OrdenadorGasto.Id
+		fechaRegistro = contrato.Contrato.FechaRegistro
+		cargoSupervisor = contrato.Contrato.Supervisor.Cargo
+		documentoSupervisor = contrato.Contrato.Supervisor.DocumentoIdentificacion
+	}
+
+	// Guard contra fechaRegistro vacío antes de parsear
+	partesFecha := strings.Split(fechaRegistro, "+")
+	fecha := strings.Split(partesFecha[0], "-")
+	if len(fecha) < 3 {
+		outputError = map[string]interface{}{"funcion": "/TraerInfoOrdenador/fecha", "err": fmt.Sprintf("FechaRegistro inválida para %s/%s: %q", numero_contrato, vigencia, fechaRegistro), "status": "502"}
 		return informacion_ordenador, outputError
 	}
+
+	//RFC 45758 Se consulta el ordenador inmediatamente anterior a la fecha de registro del contrato
+	if response, err := GetJsonTest(beego.AppConfig.String("UrlcrudAgora")+"/ordenadores/?query=IdOrdenador:"+ordenadorGastoId+",FechaInicio__lte:"+fecha[1]+"/"+fecha[2]+"/"+fecha[0]+",FechaFin__gte:"+fecha[1]+"/"+fecha[2]+"/"+fecha[0]+"&sortby=FechaFin&order=desc&limit=1", &ordenadores); (err == nil) && (response == 200) {
+
+		for _, ordenador := range ordenadores {
+
+			//RFC 45758 Se consulta el ordenador más reciente vinculado al rol obtenido con la consulta anterior
+			if response, err := GetJsonTest(beego.AppConfig.String("UrlcrudAgora")+"/ordenadores/?query=RolId:"+strconv.Itoa(ordenador.RolId)+"&sortby=FechaInicio&order=desc&limit=1", &ordenadores); (err == nil) && (response == 200) {
+
+				for _, ordenador := range ordenadores {
+					informacion_ordenador.NumeroDocumento = ordenador.Documento
+					informacion_ordenador.Cargo = ordenador.RolOrdenador
+					informacion_ordenador.Nombre = ordenador.NombreOrdenador
+					// NOTA: EXTENSIÓN — CargoSupervisor y DocumentoSupervisor no estaban en el
+					// modelo original de InformacionOrdenador. Se añaden para que el MF pueda
+					// mostrar datos del supervisor en el informe sin consultas adicionales.
+					informacion_ordenador.CargoSupervisor = cargoSupervisor
+					informacion_ordenador.DocumentoSupervisor = documentoSupervisor
+				}
+			} else {
+				logs.Error(err)
+				outputError = map[string]interface{}{"funcion": "/TraerInfoOrdenador/ordenador", "err": err.Error(), "status": "502"}
+				return informacion_ordenador, outputError
+			}
+		}
+
+	} else {
+		logs.Error(err)
+		outputError = map[string]interface{}{"funcion": "/TraerInfoOrdenador/ordenadores", "err": err.Error(), "status": "502"}
+		return informacion_ordenador, outputError
+	}
+
 	return
 }
 
@@ -276,15 +314,15 @@ func GetCumplidosRevertiblesPorOrdenador(NumDocumentoOrdenador string) (cumplido
 							if err := json.Unmarshal(json_ordenes_pago_tercero, &temp_ordenes_pago_tercero); err == nil {
 
 								for _, orden_de_pago := range temp_ordenes_pago_tercero.OrdenesPago.Tercero {
-									mes := strings.Split(orden_de_pago.Detalle, " ")[5]
-
-									if models.Meses[mes] == int(pago_mensual.Mes) {
+									mesNum, _ := strconv.Atoi(orden_de_pago.Mes)
+									if mesNum == int(pago_mensual.Mes) {
 										existeOrdenPago = true
 										break
 									}
 								}
 
 								if !existeOrdenPago {
+									fmt.Println("NO Existe Orden de pago del CPS" + pago_mensual.NumeroContrato + "vigencia:" + strconv.Itoa(int(pago_mensual.VigenciaContrato)) + " mes " + strconv.Itoa(int(pago_mensual.Mes)))
 									var cumplidos_revertible models.PagoContratistaCdpRp
 									var outputError map[string]interface{}
 									cumplidos_revertible, outputError = getInfoPagoMensual(pago_mensual)
@@ -343,7 +381,20 @@ func TraerEnlacesDocumentosAsociadosPagoMensual(pago_mensual_id string) (documen
 		if len(soportes_pagos_mensuales) != 0 {
 			var ids_documentos []string
 			for _, soporte_pago_mensual := range soportes_pagos_mensuales {
+				// NOTA: CORRECCIÓN — patrón Data:[{}]: el CRUD devuelve un slice con un elemento
+				// vacío (todos campos a cero) cuando no hay registros. Documento == 0 lo detecta.
+				// Documento == 0 indica que el CRUD devolvió [{}] (vacío en Beego).
+				// En producción solo genera una consulta espuria; en local causa 502
+				// porque la URL del gateway devuelve un objeto de error 401 que no
+				// encaja en []models.Documento. Ver DIAGNOSTICO_ARQUITECTURA.md §Data:[{}].
+				if soporte_pago_mensual.Documento == 0 {
+					continue
+				}
 				ids_documentos = append(ids_documentos, strconv.Itoa(soporte_pago_mensual.Documento))
+			}
+
+			if len(ids_documentos) == 0 {
+				return nil, nil
 			}
 
 			var ids_documentos_juntos = strings.Join(ids_documentos, "|")

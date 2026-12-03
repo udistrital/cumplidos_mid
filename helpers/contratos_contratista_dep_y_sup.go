@@ -212,7 +212,18 @@ func getInfoPagoMensual(pago_mensual models.PagoMensual) (pago_info models.PagoC
 
 								}
 							} else {
-								return pago_info, outputError
+								// financiera_jbpm no devolvio datos de RP (servicio no disponible o dato inexistente).
+								// Se incluye el pago con NumeroRp vacio para evitar descarte silencioso del registro.
+								logs.Error(fmt.Sprintf("getInfoPagoMensual: financiera_jbpm sin RP para contrato %s, se incluye con NumeroRp vacio: %v", pago_mensual.NumeroContrato, outputError))
+								pago_info.PagoMensual = &pago_mensual
+								pago_info.NombreDependencia = informacion_contrato_contratista.InformacionContratista.Dependencia
+								pago_info.NombrePersona = contratista.NomProveedor
+								pago_info.NumeroCdp = strconv.Itoa(contrato_disponibilidad.NumeroCdp)
+								pago_info.VigenciaCdp = strconv.Itoa(contrato_disponibilidad.VigenciaCdp)
+								pago_info.NumeroRp = ""
+								pago_info.VigenciaRp = ""
+								pago_info.Rubro = contrato.Contrato.Rubro
+								return pago_info, nil
 							}
 						}
 

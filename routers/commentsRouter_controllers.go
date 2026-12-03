@@ -126,6 +126,7 @@ func init() {
 
 	beego.GlobalControllerRouter["github.com/udistrital/cumplidos_mid/controllers:SolicitudesOrdenadorContratistasController"] = append(beego.GlobalControllerRouter["github.com/udistrital/cumplidos_mid/controllers:SolicitudesOrdenadorContratistasController"],
 		beego.ControllerComments{
+			// fix merge: ruta anterior /:dependencia/:mes/:ano ignorada — el handler lee query params
 			Method:           "CertificacionCumplidosContratistas",
 			Router:           "/certificaciones",
 			AllowHTTPMethods: []string{"get"},
@@ -137,6 +138,15 @@ func init() {
 		beego.ControllerComments{
 			Method:           "GetCumplidosRevertiblesPorOrdenador",
 			Router:           "/cumplidos_revertibles/:docordenador",
+			AllowHTTPMethods: []string{"get"},
+			MethodParams:     param.Make(),
+			Filters:          nil,
+			Params:           nil})
+
+	beego.GlobalControllerRouter["github.com/udistrital/cumplidos_mid/controllers:SolicitudesOrdenadorContratistasController"] = append(beego.GlobalControllerRouter["github.com/udistrital/cumplidos_mid/controllers:SolicitudesOrdenadorContratistasController"],
+		beego.ControllerComments{
+			Method:           "GetDependenciasOrdenador",
+			Router:           "/dependencias/:docordenador",
 			AllowHTTPMethods: []string{"get"},
 			MethodParams:     param.Make(),
 			Filters:          nil,
@@ -182,6 +192,15 @@ func init() {
 		beego.ControllerComments{
 			Method:           "GetSolicitudesSupervisorContratistas",
 			Router:           "/:docsupervisor",
+			AllowHTTPMethods: []string{"get"},
+			MethodParams:     param.Make(),
+			Filters:          nil,
+			Params:           nil})
+
+	beego.GlobalControllerRouter["github.com/udistrital/cumplidos_mid/controllers:SolicitudesSupervisorContratistasController"] = append(beego.GlobalControllerRouter["github.com/udistrital/cumplidos_mid/controllers:SolicitudesSupervisorContratistasController"],
+		beego.ControllerComments{
+			Method:           "GetDependenciasSupervisor",
+			Router:           "/dependencias/:docsupervisor",
 			AllowHTTPMethods: []string{"get"},
 			MethodParams:     param.Make(),
 			Filters:          nil,

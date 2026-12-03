@@ -479,6 +479,38 @@
                 }
             }
         },
+        "/solicitudes_ordenador_contratistas/dependencias/{docordenador}": {
+            "get": {
+                "tags": [
+                    "solicitudes_ordenador_contratistas"
+                ],
+                "description": "get SIC dependencies for an ordering officer by document number",
+                "operationId": "SolicitudesOrdenadorContratistasController.GetDependenciasOrdenador",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "docordenador",
+                        "description": "Número del documento del ordenador del gasto",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.DependenciaSimple"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "not found resource"
+                    }
+                }
+            }
+        },
         "/solicitudes_ordenador_contratistas/informacion_ordenador/{numero_contrato}/{vigencia}": {
             "get": {
                 "tags": [
@@ -706,6 +738,38 @@
                 }
             }
         },
+        "/solicitudes_supervisor_contratistas/dependencias/{docsupervisor}": {
+            "get": {
+                "tags": [
+                    "solicitudes_supervisor_contratistas"
+                ],
+                "description": "get dependencies for a supervisor by document number",
+                "operationId": "SolicitudesSupervisorContratistasController.GetDependenciasSupervisor",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "docsupervisor",
+                        "description": "Número del documento del supervisor",
+                        "required": true,
+                        "type": "string"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/models.DependenciaSimple"
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "not found resource"
+                    }
+                }
+            }
+        },
         "/solicitudes_supervisor_contratistas/{docsupervisor}": {
             "get": {
                 "tags": [
@@ -786,27 +850,27 @@
         }
     },
     "definitions": {
-        "17333.0xc00057ed50.false": {
+        "17876.0xc0004e6000.false": {
             "title": "false",
             "type": "object"
         },
-        "17613.0xc00057ed80.false": {
+        "18156.0xc0004e6030.false": {
             "title": "false",
             "type": "object"
         },
-        "17674.0xc00057edb0.false": {
+        "18217.0xc0004e6060.false": {
             "title": "false",
             "type": "object"
         },
-        "17795.0xc00057ee10.false": {
+        "18338.0xc0004e61b0.false": {
             "title": "false",
             "type": "object"
         },
-        "17946.0xc00057ee40.false": {
+        "18489.0xc0004e61e0.false": {
             "title": "false",
             "type": "object"
         },
-        "33694.0xc0005eea80.false": {
+        "34338.0xc0001d76e0.false": {
             "title": "false",
             "type": "object"
         },
@@ -1087,6 +1151,18 @@
                 }
             }
         },
+        "models.DependenciaSimple": {
+            "title": "DependenciaSimple",
+            "type": "object",
+            "properties": {
+                "Codigo": {
+                    "type": "string"
+                },
+                "Nombre": {
+                    "type": "string"
+                }
+            }
+        },
         "models.DetallePreliquidacion": {
             "title": "DetallePreliquidacion",
             "type": "object",
@@ -1286,13 +1362,13 @@
                     "type": "string"
                 },
                 "CDP": {
-                    "$ref": "#/definitions/17613.0xc00057ed80.false"
+                    "$ref": "#/definitions/18156.0xc0004e6030.false"
                 },
                 "Dependencia": {
                     "type": "string"
                 },
                 "EjecutadoDinero": {
-                    "$ref": "#/definitions/17946.0xc00057ee40.false"
+                    "$ref": "#/definitions/18489.0xc0004e61e0.false"
                 },
                 "FechaCPS": {
                     "type": "string"
@@ -1309,7 +1385,7 @@
                     "$ref": "#/definitions/models.FechasConNovedades"
                 },
                 "InformacionContratista": {
-                    "$ref": "#/definitions/17795.0xc00057ee10.false"
+                    "$ref": "#/definitions/18338.0xc0004e61b0.false"
                 },
                 "Novedades": {
                     "type": "array",
@@ -1321,13 +1397,13 @@
                     "type": "string"
                 },
                 "RP": {
-                    "$ref": "#/definitions/17674.0xc00057edb0.false"
+                    "$ref": "#/definitions/18217.0xc0004e6060.false"
                 },
                 "Sede": {
                     "type": "string"
                 },
                 "Supervisor": {
-                    "$ref": "#/definitions/17333.0xc00057ed50.false"
+                    "$ref": "#/definitions/17876.0xc0004e6000.false"
                 },
                 "ValorContrato": {
                     "type": "integer",
@@ -1344,6 +1420,12 @@
             "type": "object",
             "properties": {
                 "Cargo": {
+                    "type": "string"
+                },
+                "CargoSupervisor": {
+                    "type": "string"
+                },
+                "DocumentoSupervisor": {
                     "type": "string"
                 },
                 "IdDependencia": {
@@ -1656,6 +1738,9 @@
                 "Ano": {
                     "type": "string"
                 },
+                "CodigoAbreviacion": {
+                    "type": "string"
+                },
                 "DocumentoContratista": {
                     "type": "string"
                 },
@@ -1745,7 +1830,7 @@
                     "format": "datetime"
                 },
                 "Periodo": {
-                    "$ref": "#/definitions/33694.0xc0005eea80.false"
+                    "$ref": "#/definitions/34338.0xc0001d76e0.false"
                 }
             }
         }

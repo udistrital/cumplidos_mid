@@ -210,11 +210,24 @@ func AddActividadRealizada(actividad_realizada map[string]interface{}) (activida
 func UpdateInformeById(informe models.Informe) (outputError map[string]interface{}) {
 	defer func() {
 		if err := recover(); err != nil {
-
 			outputError = map[string]interface{}{"funcion": "/UpdateInforme", "err": err, "status": "502"}
 			panic(outputError)
 		}
 	}()
+
+	// NOTA: DECISIÓN — insert-first / delete-last para reducir riesgo de pérdida de datos.
+	// Esta función realiza varias llamadas HTTP independientes al CRUD sin
+	// transacción envolvente. Para minimizar el riesgo ante fallos parciales se sigue
+	// el orden insert-first / delete-last:
+	//   1. Actualizar la cabecera del informe.
+	//   2. Consultar las actividades actuales (IDs a borrar) antes de tocar nada.
+	//   3. Insertar las actividades nuevas.
+	//   4. Borrar las antiguas (cuyos IDs se recogieron en el paso 2).
+	// Si falla algo entre los pasos 3 y 4, el informe queda con duplicados
+	// (viejas + nuevas). El siguiente guardado vuelve a aplicar insert-first / delete-last
+	// y los limpia. Duplicados son recuperables; datos borrados sin respaldo no lo son.
+	// Contrasta con AddInformeCompleto (POST), que ejecuta todo en una única transacción
+	// dentro del CRUD. Ambas operaciones tienen garantías distintas en el mismo servicio.
 
 	var informe_Actualizado models.Informe
 	informe_Actualizado.Id = informe.Id
@@ -224,36 +237,41 @@ func UpdateInformeById(informe models.Informe) (outputError map[string]interface
 	informe_Actualizado.Proceso = informe.Proceso
 	informe_Actualizado.PagoMensualId = informe.PagoMensualId
 	informe_Actualizado.Activo = informe.Activo
-	actividades_especificas_update := informe.ActividadesEspecificas
 	id := strconv.Itoa(informe.Id)
 	var res map[string]interface{}
-	//Actualiza el informe
+
+	// Paso 1: actualizar la cabecera del informe.
 	if err := sendJson(beego.AppConfig.String("UrlCrudCumplidos")+"/informe/"+id, "PUT", &res, informe_Actualizado); err == nil {
+
+		// Paso 2: consultar las actividades actuales ANTES de tocar nada (IDs a borrar).
 		query := "informeid:" + id
-		var actividades_especificas []models.ActividadEspecifica
+		var actividades_actuales []models.ActividadEspecifica
 		var respuesta_peticion map[string]interface{}
 		//consulta todas las antiguas actividades especificas
 		if response, err := GetJsonTest(beego.AppConfig.String("UrlCrudCumplidos")+"/actividad_especifica/?query="+query+"&limit=-1&sortby=FechaCreacion&order=asc", &respuesta_peticion); (err == nil) && (response == 200) {
 			if len(respuesta_peticion["Data"].([]interface{})[0].(map[string]interface{})) != 0 {
-				LimpiezaRespuestaRefactor(respuesta_peticion, &actividades_especificas)
-				for _, actEsp := range actividades_especificas {
-					idactEsp := strconv.Itoa(actEsp.Id)
-					if err := sendJson(beego.AppConfig.String("UrlCrudCumplidos")+"/actividad_especifica/"+idactEsp, "DELETE", &res, informe_Actualizado); err == nil {
-					}
-				}
+				LimpiezaRespuestaRefactor(respuesta_peticion, &actividades_actuales)
 			}
 		}
-		//Crea nuevamente las actividades especificas y realizadas
-		for _, actEsp := range actividades_especificas_update {
+
+		// Paso 3: insertar las nuevas actividades PRIMERO (ver nota arriba).
+		for _, actEsp := range informe.ActividadesEspecificas {
 			var actividad_esp = map[string]interface{}{"ActividadEspecifica": actEsp.ActividadEspecifica, "FechaCreacion": actEsp.FechaCreacion, "Avance": actEsp.Avance, "InformeId": map[string]interface{}{"Id": informe.Id}}
 			if res, err := AddActividadEspecifica(actividad_esp); err == nil {
 				for _, actRea := range actEsp.ActividadesRealizadas {
 					var actividad_rea = map[string]interface{}{"Actividad": actRea.Actividad, "ProductoAsociado": actRea.ProductoAsociado, "FechaCreacion": actRea.FechaCreacion, "Evidencia": actRea.Evidencia, "ActividadEspecificaId": map[string]interface{}{"Id": res.Id}}
-					if err == nil {
-						if _, err := AddActividadRealizada(actividad_rea); err == nil {
-						}
+					if _, err := AddActividadRealizada(actividad_rea); err != nil {
+						logs.Error(err)
 					}
 				}
+			}
+		}
+
+		// Paso 4: borrar las actividades antiguas DESPUÉS de que las nuevas ya persisten.
+		for _, actEsp := range actividades_actuales {
+			idactEsp := strconv.Itoa(actEsp.Id)
+			if err := sendJson(beego.AppConfig.String("UrlCrudCumplidos")+"/actividad_especifica/"+idactEsp, "DELETE", &res, informe_Actualizado); err != nil {
+				logs.Error(err)
 			}
 		}
 	}

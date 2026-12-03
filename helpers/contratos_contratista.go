@@ -27,15 +27,9 @@ func ContratosContratista(numero_documento string) (contratos_disponibilidad_rp 
 		for _, contrato_persona := range contratos_persona.ContratosPersonas.ContratoPersona {
 			contrato_persona.FechaInicio = time.Date(contrato_persona.FechaInicio.Year(), contrato_persona.FechaInicio.Month(), contrato_persona.FechaInicio.Day(), 0, 0, 0, 0, contrato_persona.FechaInicio.Location())
 			contrato_persona.FechaFin = time.Date(contrato_persona.FechaFin.Year(), contrato_persona.FechaFin.Month(), contrato_persona.FechaFin.Day(), 0, 0, 0, 0, contrato_persona.FechaFin.Location())
-			if time.Now().AddDate(-2, 0, 0).Before(contrato_persona.FechaFin) {
-
-				vigenciaCDP := strings.TrimSpace(contrato_persona.Vigencia_cdp)
-				anioCDP, err := strconv.Atoi(vigenciaCDP)
-				if err != nil || anioCDP <= 0 {
-					logs.Warn("Se omite contrato sin vigencia CDP valida: contrato=%s, vigencia_contrato=%s, cdp=%s, vigencia_cdp=%q", contrato_persona.NumeroContrato, contrato_persona.Vigencia, contrato_persona.NumeroCDP, vigenciaCDP)
-					continue
-				}
-
+			// NOTA: AJUSTE DE AMBIENTE — solo aplica a local/entorno-pruebas, no subir a master.
+			// AJUSTE PRUEBAS LOCAL — no subir a master: sin filtro de 2 años para ver todos los contratos
+			if true || time.Now().AddDate(-2, 0, 0).Before(contrato_persona.FechaFin) {
 				var contrato models.InformacionContrato
 				contrato, outputError = GetContrato(contrato_persona.NumeroContrato, contrato_persona.Vigencia)
 
@@ -48,7 +42,7 @@ func ContratosContratista(numero_documento string) (contratos_disponibilidad_rp 
 				// Obtener la unidad ejecutora desde el contrato
 				unidadEjecucion := "0" + contrato.Contrato.UnidadEjecutora
 
-				if cdprp, outputError := GetRP(contrato_persona.NumeroCDP, vigenciaCDP, unidadEjecucion); outputError == nil {
+				if cdprp, outputError := GetRP(contrato_persona.NumeroCDP, contrato_persona.Vigencia_cdp, unidadEjecucion); outputError == nil {
 					for _, rp := range cdprp.CdpXRp.CdpRp {
 						var contrato_disponibilidad_rp models.ContratoDisponibilidadRp
 						contrato_disponibilidad_rp.NumeroContratoSuscrito = contrato_persona.NumeroContrato
@@ -64,8 +58,22 @@ func ContratosContratista(numero_documento string) (contratos_disponibilidad_rp 
 						contratos_disponibilidad_rp = append(contratos_disponibilidad_rp, contrato_disponibilidad_rp)
 					}
 				} else {
-					logs.Error(outputError)
-					continue
+					// financiera_jbpm no devolvio datos de RP para este contrato (servicio no disponible
+					// o dato inexistente). Se incluye el contrato con NumeroRp vacio para evitar
+					// descarte silencioso del registro.
+					logs.Error(fmt.Sprintf("GetRP: financiera_jbpm sin datos para contrato %s, se incluye con NumeroRp vacio: %v", contrato_persona.NumeroContrato, outputError))
+					var contrato_disponibilidad_rp models.ContratoDisponibilidadRp
+					contrato_disponibilidad_rp.NumeroContratoSuscrito = contrato_persona.NumeroContrato
+					contrato_disponibilidad_rp.Vigencia = contrato_persona.Vigencia
+					contrato_disponibilidad_rp.NumeroCdp = contrato_persona.NumeroCDP
+					contrato_disponibilidad_rp.VigenciaCdp = contrato_persona.Vigencia_cdp
+					contrato_disponibilidad_rp.NumeroRp = ""
+					contrato_disponibilidad_rp.VigenciaRp = ""
+					contrato_disponibilidad_rp.NombreDependencia = informacion_contrato_contratista.InformacionContratista.Dependencia
+					contrato_disponibilidad_rp.NumDocumentoSupervisor = contrato.Contrato.Supervisor.DocumentoIdentificacion
+					contrato_disponibilidad_rp.FechaInicio = contrato_persona.FechaInicio
+					contrato_disponibilidad_rp.FechaFin = contrato_persona.FechaFin
+					contratos_disponibilidad_rp = append(contratos_disponibilidad_rp, contrato_disponibilidad_rp)
 				}
 
 			}

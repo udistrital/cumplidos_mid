@@ -5,6 +5,10 @@ import (
 	"github.com/udistrital/cumplidos_mid/models"
 )
 
+// NOTA: DECISIÓN — endpoint separado de GetDependenciasOrdenador.
+// dependencias_supervisor usa el rol de SUPERVISOR en administrativa_jbpm.
+// dependencias_sic (usado por GetDependenciasOrdenador) usa el rol de ORDENADOR_DEL_GASTO.
+// Son dos consultas distintas al mismo servicio externo; unificarlas causaría pérdida de semántica.
 func GetDependenciasSupervisor(documento string) (dependenciasList []models.DependenciaSimple, errorOutput interface{}) {
 	defer func() {
 
@@ -54,6 +58,8 @@ func GetDependenciasSupervisor(documento string) (dependenciasList []models.Depe
 	return nil, nil
 }
 
+// NOTA: DECISIÓN — endpoint separado de GetDependenciasSupervisor.
+// dependencias_sic usa el rol ORDENADOR_DEL_GASTO (SIC) en administrativa_jbpm.
 func GetDependenciasOrdenador(documento string) (dependenciasList []models.DependenciaSimple, errorOutput interface{}) {
 	defer func() {
 
